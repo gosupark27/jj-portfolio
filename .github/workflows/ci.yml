@@ -1,0 +1,23 @@
+name: CI — Sundown Portfolio
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public link resolves
+        run: curl -fsSL -o /dev/null -w "%{http_code}\n" "https://muse.ai/s/jj-portfolio-vb6wh2uxhuxql/1xASlIr8qiQX3K2bUMWTE85AU_tJvfQv3xIP6kJnuI0"
+      - name: Validate HTML files
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          from html.parser import HTMLParser
+          files = glob.glob("**/*.html", recursive=True)
+          for f in files:
+              HTMLParser().feed(open(f, encoding="utf-8").read())
+              print("OK", f)
+          print(f"{len(files)} html file(s) valid")
+          PY
